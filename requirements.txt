@@ -1,0 +1,6 @@
+streamlit>=1.32
+pandas>=2.2
+numpy>=1.26
+scikit-learn>=1.4
+xgboost>=2.1
+joblib>=1.3

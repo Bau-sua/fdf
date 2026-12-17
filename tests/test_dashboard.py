@@ -82,6 +82,32 @@ class TestPrepareScored(unittest.TestCase):
         self.assertTrue(((scored["score"] >= 0.0) & (scored["score"] <= 1.0)).all())
 
 
+class TestLoadScoredData(unittest.TestCase):
+    def test_prefers_versioned_asset_over_generated_files(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            asset = Path(tmp) / "demo_scores.csv"
+            pd.DataFrame(
+                {
+                    "timestamp": ["2025-06-01 09:00:00"],
+                    "amount": [100.0],
+                    "fraud_label": [0],
+                    "available_balance_before": [1000.0],
+                    "transactions_last_1h": [0],
+                    "failed_attempts_last_24h": [0],
+                    "score": [0.42],
+                }
+            ).to_csv(asset, index=False)
+            out = dash.load_scored_data(
+                asset_path=asset,
+                data_path=Path(tmp) / "nope.csv",
+                model_path=Path(tmp) / "nope.joblib",
+            )
+        self.assertEqual(len(out), 1)
+        self.assertAlmostEqual(float(out.iloc[0]["score"]), 0.42)
+
+
 class TestDarkThemeConfig(unittest.TestCase):
     def test_streamlit_config_defaults_to_dark(self):
         config = Path(".streamlit/config.toml")

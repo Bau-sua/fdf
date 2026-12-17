@@ -20,6 +20,10 @@ from src.train import prepare_features
 DATA_PATH = Path("data/transactions.csv")
 MODEL_PATH = Path("models/xgboost_calibrated.joblib")
 POLICY_PATH = Path("models/policy.json")
+# Segmento de test ya puntuado por el modelo calibrado (Fase 3), versionado
+# para que el dashboard sea autónomo en servicios de deploy donde los
+# artefactos generados (data/, models/) no existen.
+ASSET_PATH = Path("assets/demo_scores.csv")
 
 TEXTS: dict[str, dict[str, str]] = {
     "en": {
@@ -161,11 +165,27 @@ def kpi_summary(
     return simulate(df, scores, policy)
 
 
+def load_scored_data(
+    asset_path: Path = ASSET_PATH,
+    data_path: Path = DATA_PATH,
+    model_path: Path = MODEL_PATH,
+) -> pd.DataFrame:
+    """Usa el activo versionado si existe; si no, puntúa con el pipeline local."""
+    if Path(asset_path).exists():
+        return pd.read_csv(asset_path, parse_dates=["timestamp"])
+    if Path(data_path).exists() and Path(model_path).exists():
+        df = pd.read_csv(data_path, parse_dates=["timestamp"])
+        model = joblib.load(model_path)
+        return prepare_scored(df, model, test_start_frac=0.85)
+    raise FileNotFoundError(
+        f"missing scored asset ({asset_path}) and local data/model "
+        f"({data_path}, {model_path})"
+    )
+
+
 @st.cache_data(show_spinner=False)
 def _load_scored() -> pd.DataFrame:
-    df = pd.read_csv(DATA_PATH, parse_dates=["timestamp"])
-    model = joblib.load(MODEL_PATH)
-    return prepare_scored(df, model, test_start_frac=0.85)
+    return load_scored_data()
 
 
 def _load_policy_defaults() -> tuple[float, float]:
