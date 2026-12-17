@@ -60,37 +60,38 @@ interno.
 
 ## Inicio rápido
 
-Requiere Python 3.11+. Desde la raíz del repositorio:
+Requiere Python 3.11+ y [uv](https://docs.astral.sh/uv/). Desde la raíz del repositorio:
 
 ```bash
-pip install -e ".[ml,api,dashboard,dev]"
+uv sync --extra ml --extra api --extra dashboard --extra dev
 ```
 
-En Windows, use `py` en lugar de `python` si `python` resuelve al alias de
-Microsoft Store.
+Esto crea un entorno aislado `.venv` (lockfile: `uv.lock`) con todas las
+dependencias adentro: nada toca tu Python global. Antepone `uv run` a los
+comandos siguientes.
 
 ### 1. Generar el dataset sintético (~20 s para 500.000 filas)
 
 ```bash
-python -m src.generate --rows 500000 --fraud-rate 0.005 --seed 42 --output data/transactions.csv
+uv run python -m src.generate --rows 500000 --fraud-rate 0.005 --seed 42 --output data/transactions.csv
 ```
 
 ### 2. Entrenar y comparar modelos (varios minutos, incluye walk-forward)
 
 ```bash
-python -m src.train --data data/transactions.csv --walk-forward-folds 4
+uv run python -m src.train --data data/transactions.csv --walk-forward-folds 4
 ```
 
 ### 3. Calibrar y elegir las zonas de decisión
 
 ```bash
-python -m src.policy --data data/transactions.csv
+uv run python -m src.policy --data data/transactions.csv
 ```
 
 ### 4. Levantar la API de scoring
 
 ```bash
-python -m src.api --port 8000
+uv run python -m src.api --port 8000
 curl http://127.0.0.1:8000/health
 curl -X POST http://127.0.0.1:8000/score -H "Content-Type: application/json" -d '{...}'
 ```
@@ -100,15 +101,15 @@ curl -X POST http://127.0.0.1:8000/score -H "Content-Type: application/json" -d 
 ### 5. Levantar el dashboard (tema oscuro, inglés por defecto, switch a español)
 
 ```bash
-python -m streamlit run dashboard.py
+uv run streamlit run dashboard.py
 ```
 
 ### Tests
 
 ```bash
-python -m unittest discover -s tests
+uv run python -m unittest discover -s tests
 # o bien
-python -m pytest -q
+uv run pytest -q
 ```
 
 ## Cómo funciona, fase por fase

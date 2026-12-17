@@ -53,37 +53,38 @@ API latency (real server, single-row scoring): p95 ≈ 31 ms internal.
 
 ## Quick start
 
-Requires Python 3.11+. From the repository root:
+Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/). From the repository root:
 
 ```bash
-pip install -e ".[ml,api,dashboard,dev]"
+uv sync --extra ml --extra api --extra dashboard --extra dev
 ```
 
-On Windows, use `py` instead of `python` if `python` resolves to the
-Microsoft Store alias.
+This creates an isolated `.venv` (lockfile: `uv.lock`) with every dependency
+inside it — nothing touches your global Python. Prefix the commands below
+with `uv run`.
 
 ### 1. Generate the synthetic dataset (~20 s for 500k rows)
 
 ```bash
-python -m src.generate --rows 500000 --fraud-rate 0.005 --seed 42 --output data/transactions.csv
+uv run python -m src.generate --rows 500000 --fraud-rate 0.005 --seed 42 --output data/transactions.csv
 ```
 
 ### 2. Train and compare models (several minutes incl. walk-forward)
 
 ```bash
-python -m src.train --data data/transactions.csv --walk-forward-folds 4
+uv run python -m src.train --data data/transactions.csv --walk-forward-folds 4
 ```
 
 ### 3. Calibrate and choose the decision zones
 
 ```bash
-python -m src.policy --data data/transactions.csv
+uv run python -m src.policy --data data/transactions.csv
 ```
 
 ### 4. Run the scoring API
 
 ```bash
-python -m src.api --port 8000
+uv run python -m src.api --port 8000
 curl http://127.0.0.1:8000/health
 curl -X POST http://127.0.0.1:8000/score -H "Content-Type: application/json" -d '{...}'
 ```
@@ -93,15 +94,15 @@ curl -X POST http://127.0.0.1:8000/score -H "Content-Type: application/json" -d 
 ### 5. Run the dashboard (dark theme, English by default, switch to Spanish)
 
 ```bash
-python -m streamlit run dashboard.py
+uv run streamlit run dashboard.py
 ```
 
 ### Tests
 
 ```bash
-python -m unittest discover -s tests
+uv run python -m unittest discover -s tests
 # or
-python -m pytest -q
+uv run pytest -q
 ```
 
 ## How it works, phase by phase
