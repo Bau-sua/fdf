@@ -1,0 +1,33 @@
+# ── Documentos locales de trabajo y seguimiento del proyecto
+# No se suben a GitHub: el repo público lleva código, README y tests.
+aprendizaje/
+docs/
+odd/
+.atl/
+base.md
+
+# ── Entorno y secretos
+.env
+.venv/
+venv/
+
+# ── Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ── Datos y artefactos generados (se regeneran con el pipeline)
+data/
+models/*.pkl
+models/*.joblib
+models/*.ubj
+models/*.json
+!models/.gitkeep
+
+# ── Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
